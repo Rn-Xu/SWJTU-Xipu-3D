@@ -1,0 +1,8 @@
+* text=auto eol=lf
+*.blend binary
+/vendor/** linguist-vendored
+/web/campus.js linguist-generated -diff
+/models/bank.json linguist-generated -diff
+/models/layout.json linguist-generated -diff
+/data/*.json -diff
+/docs/PLACES.md linguist-generated

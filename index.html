@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#e6eee8">
+  <meta name="description" content="西南交通大学犀浦校区三维导览。旋转校园模型，沿犀湖漫游，参观图书馆、三教和机车博物园。非官方开源校园建模项目。">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' 'unsafe-inline' file:; img-src 'self' data: file:; font-src 'self'; connect-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>犀浦校区三维导览 · 西南交通大学</title>
+  <link rel="icon" href="web/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="web/style.css">
+  <script defer src="vendor/three.min.js"></script>
+  <script defer src="web/campus.js"></script>
+  <script defer src="web/viewer.js"></script>
+</head>
+<body>
+  <main aria-label="校园三维场景">
+    <canvas id="world" tabindex="0" aria-label="三维校园，拖动旋转，滚轮缩放。使用地点列表也可以前往各处。"></canvas>
+    <div id="pins"></div>
+    <div id="compactTitle" aria-hidden="true">
+      <img src="web/mark.svg" alt="">
+      <div>西南交通大学<strong>犀浦校区</strong></div>
+    </div>
+    <div id="touchHint" aria-hidden="true">轻触标注选地点　·　双指缩放</div>
+    <div id="busy" role="status"><img src="web/mark.svg" alt=""><strong>犀浦校区</strong><span id="loading">正在构建校园场景…</span></div>
+    <nav id="modes" class="panel" aria-label="视角">
+      <button id="aerial" aria-pressed="true" data-icon="layers">鸟瞰</button>
+      <button id="ground" aria-pressed="false" data-icon="walk">漫游</button>
+    </nav>
+    <div id="utilities" class="panel">
+      <button id="labels" class="icon" title="地点标注" aria-pressed="true" data-icon="pin"></button>
+      <button id="fullscreen" class="icon" title="全屏" data-icon="expand"></button>
+      <button id="guide" class="icon" title="操作说明与项目信息" data-icon="help"></button>
+    </div>
+    <button id="directory" class="panel" data-icon="menu" aria-controls="sidebar" aria-expanded="false">地点</button>
+    <aside id="sidebar" class="panel" aria-label="校园地点" hidden>
+      <header>
+        <img src="web/mark.svg" alt="">
+        <div><h1>西南交通大学</h1><div class="caption">犀浦校区 <i></i> 三维导览</div></div>
+        <button id="collapse" class="icon" title="收起地点列表" data-icon="collapse"></button>
+      </header>
+      <div class="query">
+        <span data-icon="search"></span>
+        <input id="search" type="search" placeholder="搜索地点、楼栋或食堂" autocomplete="off" spellcheck="false" aria-label="搜索校园地点">
+        <kbd>/</kbd>
+      </div>
+      <div id="filters" role="group" aria-label="地点分类"></div>
+      <div class="list-title"><span id="listTitle">精选地点</span><span id="count" aria-live="polite"></span></div>
+      <div id="results"></div>
+      <button id="showAll" data-icon="column">查看全部地点</button>
+    </aside>
+    <div id="tools">
+      <button id="orient" class="panel" title="正北朝上"><span>N</span><svg id="needle" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 1 9 18l7-3 7 3Z" fill="#cc5b3f"/><path d="M16 31 9 18l7-3 7 3Z" fill="#677873"/></svg></button>
+      <div class="panel">
+        <button id="plus" data-icon="plus" title="放大"></button>
+        <button id="minus" data-icon="minus" title="缩小"></button>
+        <button id="reset" data-icon="frame" title="全校视角"></button>
+      </div>
+    </div>
+    <div id="credit"><span id="scale"></span><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap 贡献者</a></div>
+    <div id="hint"><span data-icon="drag"></span>拖动旋转 <em></em> 右键平移 <em></em> 滚轮缩放</div>
+    <section id="detail" class="panel" hidden aria-label="地点详情">
+      <button id="closeDetail" class="icon" title="关闭地点详情" data-icon="close"></button>
+      <div id="kind"></div><h2 id="place"></h2><p id="intro"></p>
+      <div id="actions">
+        <button id="visit" class="primary" data-icon="walk">到此漫游</button>
+        <button id="follow" data-icon="route">自动前往</button>
+      </div>
+    </section>
+    <div id="walking" hidden>
+      <section id="where" class="panel">
+        <h2 id="position"></h2>
+        <div id="poses"></div>
+      </section>
+      <div id="controls" class="panel">
+        <button id="cycle" data-icon="bike">骑行</button>
+        <button id="inside" data-icon="door" hidden>进入</button>
+        <button id="stop" data-icon="stop" hidden>停止</button>
+        <button id="locate" title="在鸟瞰图定位" data-icon="crosshair">定位</button>
+      </div>
+      <div id="pad" aria-label="拖动控制行走方向"><span></span></div>
+      <div id="keys">WASD 移动　 Shift 加速　 拖动环顾　 M 校园总览</div>
+    </div>
+    <div id="toast" role="status" hidden></div>
+  </main>
+  <dialog id="help" aria-labelledby="helpTitle">
+    <button id="closeHelp" class="icon" title="关闭" data-icon="close" autofocus></button>
+    <img src="web/mark.svg" alt="">
+    <h2 id="helpTitle">探索犀浦校区</h2>
+    <p>在列表中搜索建筑，或点击地图标注。选择“到此漫游”可直接落地，“自动前往”会从当前所在位置出发，首次从西门出发。</p>
+    <dl>
+      <dt>鸟瞰</dt><dd>拖动旋转，右键或 Shift 拖动平移。滚轮缩放，触屏可双指缩放和平移。</dd>
+      <dt>漫游</dt><dd>WASD 行走，Shift 加速，拖动或方向键环顾。V 切换骑行，空格停止带路。触屏使用左下摇杆。</dd>
+      <dt>室内</dt><dd>在图书馆门廊、三教广场或中庭按 E 进出。机车博物园可沿路步行到月台。</dd>
+      <dt>快捷键</dt><dd>/ 搜索，M 切换视角，Home 回到整校鸟瞰，Esc 关闭或返回。</dd>
+    </dl>
+    <footer>非官方校园模型，尺寸和陈设经过简化。<br>© 2026 SWJTU-Xipu-3D 项目作者 · 原创模型与文档 <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>，分享改作时请保留署名并说明修改。代码 MIT。<br>地图数据 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap 贡献者</a>，ODbL 1.0。三维渲染 Three.js。</footer>
+  </dialog>
+  <noscript>请启用 JavaScript 和 WebGL 查看校园。</noscript>
+</body>
+</html>
