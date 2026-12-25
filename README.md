@@ -3,6 +3,16 @@
 **SWJTU-Xipu-3D** · 一个可离线漫游、也可以在 Blender 中编辑的非官方校园模型。  
 原作者 **SWJTU-Xipu-3D 项目作者** · [程序 MIT](LICENSE) · [原创模型及文档 CC BY 4.0](LICENSE-MODELS.md) · [地图 ODbL 1.0](docs/SOURCES.md)
 
+![西南交通大学犀浦校区鸟瞰，标有犀湖、教学区、生活区及主要校门](docs/images/atlas.jpg)
+
+| ![西门红拱与银杏大道](docs/images/gate.jpg) | ![从广场看图书馆正门与宽阶](docs/images/library.jpg) |
+| :---: | :---: |
+| **西门** · 红拱与银杏大道 | **图书馆** · 正门与广场 |
+| ![天佑斋十栋的红砖门廊与停放的电动车](docs/images/residence.jpg) | ![二教和三教之间的红白色 510 号展机](docs/images/aircraft.jpg) |
+| **天佑斋十栋** · 宿舍门廊 | **二三教飞机展区** · 510 号展机 |
+
+以上五张图均来自项目的实时三维导览。打开 [index.html](index.html)，即可从鸟瞰切换到地面漫游。
+
 ## 从这里开始
 
 下载并完整解压项目，保留文件夹结构。在 GitHub 上浏览源码时，先下载项目，再在本地打开。

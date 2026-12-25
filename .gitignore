@@ -33,6 +33,13 @@
 !/docs/PLACES.md
 !/docs/PUBLISHING.md
 !/docs/SOURCES.md
+!/docs/images/
+/docs/images/*
+!/docs/images/atlas.jpg
+!/docs/images/gate.jpg
+!/docs/images/library.jpg
+!/docs/images/residence.jpg
+!/docs/images/aircraft.jpg
 !/src/
 /src/*
 !/src/core.js

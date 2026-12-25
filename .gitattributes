@@ -1,5 +1,6 @@
 * text=auto eol=lf
 *.blend binary
+*.jpg binary
 /vendor/** linguist-vendored
 /web/campus.js linguist-generated -diff
 /models/bank.json linguist-generated -diff
